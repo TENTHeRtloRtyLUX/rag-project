@@ -12,12 +12,12 @@ architecture, using entirely free/local tooling (see "Tech stack" below).
 ## Architecture
 
 ```
-data/raw/              synthetic sample corpus (6 docs, 4 formats)
+data/raw/              synthetic sample corpus (12 docs, 4 formats, deliberately cross-referencing each other)
 ingestion/              load -> chunk -> deduplicate
 indexing/               dense (Chroma + Gemini embeddings) + sparse (BM25)
 retrieval/              RRF fusion of dense+sparse, then cross-encoder rerank
 generation/             grounded prompt -> Gemini -> citation verification -> confidence scoring
-eval/                   golden Q&A set + automated metrics + chunking strategy comparison
+eval/                   50-question golden Q&A set + automated metrics + chunking strategy comparison
 api/                    FastAPI service (POST /v1/ask, GET /v1/documents, POST /v1/ingest)
 dashboard/              Streamlit UI on top of the API
 ```
@@ -66,10 +66,12 @@ python retrieval/hybrid_search.py   # full retrieval pipeline
 python generation/generate.py
 
 # Phase 4: evaluation
-python eval/metrics.py
+python eval/metrics.py              # runs the 50-question golden set; saves progress
+                                     # incrementally and resumes on rerun if interrupted
+                                     # by a Gemini quota limit (see Known limitations below)
 python eval/compare_chunking.py     # WARNING: re-embeds the corpus 3x + runs
-                                     # the full eval suite 3x. Expect to hit
-                                     # Gemini free-tier rate limits on a full run.
+                                     # the full eval suite 3x. Very likely to hit
+                                     # Gemini's free-tier daily quota on a full run.
 
 # Phase 5: API + dashboard
 uvicorn api.main:app --reload
@@ -85,15 +87,15 @@ API on `localhost:8000` (docs at `/docs`), dashboard on `localhost:8501`.
 
 ## Known limitations / tradeoffs
 
-- **Golden Q&A set is a starter template, not the full 50+.** `eval/golden_qa.json`
-  ships with 6 hand-written examples covering all four required question
-  types (simple lookup, multi-hop, no-answer, ambiguous). Expanding this
-  to 50+ against your real corpus is a deliberate exercise, not automated,
-  since writing them is what forces real familiarity with the documents.
-- **Gemini free-tier rate limits** will throttle anything that fans out
-  into many calls quickly -- citation verification (one call per cited
-  claim) and `compare_chunking.py` (re-runs the whole eval suite 3x) are
-  the most likely places to hit a `429`.
+- **Gemini free-tier quotas are real and will bite you.** There are two
+  separate limits to know about: a **per-minute** cap (~15 requests/min
+  for `gemini-flash-lite-latest`) and a **per-day** cap (500 requests/day
+  for that model). `generation/llm_utils.py`'s `invoke_with_retry()`
+  automatically retries and waits out per-minute limits, but a per-day
+  exhaustion can't be waited out in the same run -- you have to wait for
+  the daily reset. `eval/metrics.py` saves progress after every single
+  question and skips already-completed ones on a rerun, specifically so
+  a quota hit mid-run doesn't cost you a full re-run from scratch.
 - **`hub.pull`-style prompt tuning wasn't done here** -- the grounded
   generation prompt in `generation/prompts.py` is hand-written for
   Gemini, not ported from an OpenAI-tuned template, so wording may need
@@ -108,3 +110,7 @@ API on `localhost:8000` (docs at `/docs`), dashboard on `localhost:8501`.
   0-1 probability -- `generation/confidence.py` squashes it through a
   sigmoid for the composite confidence score, but the raw number itself
   shouldn't be read as a percentage.
+- **Docker has never been run end-to-end** as of this writing (blocked
+  locally by Docker Desktop not running) -- the Dockerfile and
+  docker-compose.yml are written and syntax-checked, but not yet
+  confirmed to actually build/run cleanly.
