@@ -1,6 +1,6 @@
 import re
-from langchain_google_genai import ChatGoogleGenerativeAI
-from llm_utils import extract_text, invoke_with_retry
+from llm_utils import extract_text, invoke_with_retry, get_chat_llm
+
  
 completeness_prompt = """You are checking whether an answer addresses all
 parts of a question. Respond with ONLY a number from 0 to 1 (e.g. "0.8"),
@@ -21,8 +21,8 @@ def retrieval_confidence(reranked_chunks):
     top_score = reranked_chunks[0].get("rerank_score", 0.0)
     return 1 / (1 + pow(2.71828, -top_score))
 
-def completeness_score(question, answer, model="gemini-flash-lite-latest"):
-    llm = ChatGoogleGenerativeAI(model=model, temperature=0)
+def completeness_score(question, answer, model=None):
+    llm = get_chat_llm(model=model, temperature=0)
     prompt = completeness_prompt.format(question=question, answer=answer)
     response = extract_text(invoke_with_retry(llm, prompt)).strip()
 

@@ -1,7 +1,7 @@
 import re
 import json
-from langchain_google_genai import ChatGoogleGenerativeAI
-from llm_utils import extract_text, invoke_with_retry
+
+from llm_utils import extract_text, invoke_with_retry, get_chat_llm
  
 citation_pattern = re.compile(r"\[(\d+)\]")
  
@@ -27,8 +27,8 @@ def extract_claims_with_citations(answer):
         claims.append({"text": clean_text, "citations": citation_numbers})
     return claims
 
-def verify_citation(claim, source, model="gemini-flash-lite-latest"):
-    llm = ChatGoogleGenerativeAI(model=model, temperature=0)
+def verify_citation(claim, source, model=None):
+    llm = get_chat_llm(model=model, temperature=0)
     prompt = verify_prompt.format(source=source, claim=claim)
     response = extract_text(invoke_with_retry(llm, prompt)).strip().lower()
     return response.startswith("yes")

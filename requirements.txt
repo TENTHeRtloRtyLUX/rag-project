@@ -9,8 +9,9 @@ chromadb                    # dense vector store
 rank_bm25                   # sparse keyword search
 
 langchain-core               # Runnables, prompt templates, output parsers
-langchain-community           # Chroma vectorstore integration (dense_index.py)
-langchain-google-genai       # ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+langchain-chroma              # Chroma vectorstore integration (dense_index.py)
+langchain-ollama
+langchain-huggingface
 
 pandas                       # eval result tables / chunking-strategy comparison reports
 tqdm                         # progress bars over eval Q&A sets

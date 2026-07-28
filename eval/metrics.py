@@ -7,12 +7,11 @@ sys.path.append(os.path.join(_THIS_DIR, "..", "generation"))
 sys.path.append(os.path.join(_THIS_DIR, "..", "retrieval"))
 sys.path.append(os.path.join(_THIS_DIR, "..", "indexing"))
 sys.path.append(os.path.join(_THIS_DIR, "..", "ingestion"))
- 
-from langchain_google_genai import ChatGoogleGenerativeAI
+
 from generate import generate_answer
 from hybrid_search import load_all_chunks, get_dense_index
 from sparse_index import SparseIndex
-from llm_utils import extract_text, invoke_with_retry
+from llm_utils import extract_text, invoke_with_retry, get_chat_llm
  
 CORRECTNESS_PROMPT = """You are grading whether a generated answer matches
 the intent of a golden/reference answer. Respond with ONLY a number from
@@ -25,14 +24,14 @@ Generated answer: {generated}
 Correctness score (0 to 1):"""
  
  
-def score_correctness(question, golden_answer, generated_answer, model="gemini-flash-lite-latest"):
+def score_correctness(question, golden_answer, generated_answer, model=None):
     if golden_answer is None:
         return 1.0 if generated_answer is None else 0.0
  
     if generated_answer is None:
         return 0.0
  
-    llm = ChatGoogleGenerativeAI(model=model, temperature=0)
+    llm = get_chat_llm(model=model, temperature=0)
     prompt = CORRECTNESS_PROMPT.format(question=question, golden=golden_answer, generated=generated_answer)
     response = extract_text(invoke_with_retry(llm, prompt)).strip()
  
