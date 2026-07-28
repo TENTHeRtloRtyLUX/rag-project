@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+indexing/chroma_db/
+eval/chroma_db_*/
+eval/eval_results.json
+eval/chunking_comparison.json
+.env
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

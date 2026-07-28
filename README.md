@@ -95,7 +95,11 @@ API on `localhost:8000` (docs at `/docs`), dashboard on `localhost:8501`.
   exhaustion can't be waited out in the same run -- you have to wait for
   the daily reset. `eval/metrics.py` saves progress after every single
   question and skips already-completed ones on a rerun, specifically so
-  a quota hit mid-run doesn't cost you a full re-run from scratch.
+  a quota hit mid-run doesn't cost you a full re-run from scratch. As of
+  this writing, neither `eval/metrics.py` nor `eval/compare_chunking.py`
+  has completed a full, uninterrupted run yet -- both have hit the daily
+  quota partway through. This is expected to resolve itself once quota
+  resets and the run is simply repeated, not something to debug further.
 - **`hub.pull`-style prompt tuning wasn't done here** -- the grounded
   generation prompt in `generation/prompts.py` is hand-written for
   Gemini, not ported from an OpenAI-tuned template, so wording may need
@@ -110,7 +114,13 @@ API on `localhost:8000` (docs at `/docs`), dashboard on `localhost:8501`.
   0-1 probability -- `generation/confidence.py` squashes it through a
   sigmoid for the composite confidence score, but the raw number itself
   shouldn't be read as a percentage.
-- **Docker has never been run end-to-end** as of this writing (blocked
-  locally by Docker Desktop not running) -- the Dockerfile and
-  docker-compose.yml are written and syntax-checked, but not yet
-  confirmed to actually build/run cleanly.
+- **Docker is confirmed working end-to-end** -- both the API and dashboard
+  containers build and run correctly together, with the dashboard
+  correctly reaching the API via Docker's internal service-name DNS
+  (`http://api:8000`). One real gap surfaced *because* of testing this:
+  `langchain-community` and `requests` were installed locally by hand at
+  some point and silently never added to `requirements.txt` -- a clean
+  Docker build (which installs from `requirements.txt` alone, unlike a
+  long-lived local venv) caught this immediately. Worth remembering:
+  Docker's clean-room install is a good way to catch "works on my
+  machine" gaps even if you never plan to actually deploy via Docker.
