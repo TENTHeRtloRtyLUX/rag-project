@@ -1,2 +1,13 @@
 .env
 venv/
+__pycache__/
+*.pyc
+*.pyo
+indexing/chroma_db/
+eval/chroma_db_*/
+eval/eval_results.json
+eval/chunking_comparison.json
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

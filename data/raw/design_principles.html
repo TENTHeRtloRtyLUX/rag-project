@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><title>Nimbus Engineering Design Principles</title></head>
+<body>
+<nav>skip this nav content, it is not real</nav>
+<article class="doc-content">
+<h1>Engineering Design Principles</h1>
+
+<h2>Prefer Boring Technology</h2>
+<p>Default to well-understood, battle-tested tools over novel ones. New
+technology should earn its place by solving a problem existing tools
+genuinely cannot, not because it is interesting.</p>
+
+<h2>Design for Rollback</h2>
+<p>Every change to nimbus-prod should be revertible within minutes. This is
+why the canary rollout system exists: the MAX_ERROR_RATE threshold and
+automatic rollback are not optional safety nets, they are the primary
+deployment safety mechanism.</p>
+
+<h2>Make Failure Loud, Not Silent</h2>
+<p>A service that fails loudly (throws, alerts, pages) is safer than one
+that fails silently (swallows errors, returns stale data). Prefer explicit
+error codes like DB_POOL_EXHAUSTED over generic 500s with no detail.</p>
+
+<h2>Write Down Decisions</h2>
+<p>Architecture decisions get an ADR (Architecture Decision Record) in the
+core repo under docs/adr/. Postmortems for SEV1 and SEV2 incidents are
+required and should include a root cause and concrete action items.</p>
+</article>
+<footer>internal use only, do not distribute externally</footer>
+</body>
+</html>

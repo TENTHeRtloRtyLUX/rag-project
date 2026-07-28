@@ -1,0 +1,35 @@
+Postmortem: Production Error Rate Spike, March 12 2026
+
+Summary
+-------
+Between 14:02 and 14:31 UTC, nimbus-prod experienced an elevated 5xx error
+rate, peaking at 3.2% (well above the MAX_ERROR_RATE threshold of 0.5%).
+The canary rollout system correctly detected the spike and auto-rolled-back
+the triggering deploy at 14:19, with error rates returning to baseline by
+14:31.
+
+Root Cause
+----------
+A deploy at 13:58 introduced a change to the user-accounts service that
+increased average query time on a hot path, exhausting the database
+connection pool under production load (DB_POOL_EXHAUSTED errors in logs).
+This had not surfaced in staging due to lower traffic volume.
+
+Timeline
+--------
+13:58 UTC - Deploy promoted to production (commit a3f9c12)
+14:02 UTC - Error rate crosses SEV2 threshold, secondary on-call paged
+14:04 UTC - On-call engineer confirms DB_POOL_EXHAUSTED errors in logs
+14:19 UTC - Canary auto-rollback triggers (15 min canary window elapsed
+            with error rate above threshold)
+14:31 UTC - Error rate returns to baseline
+
+Action Items
+------------
+1. Add a staging load test that simulates production-level traffic before
+   promotion (owner: Platform team, due in 3 weeks)
+2. Reduce CANARY_DURATION_SECONDS from 900 to 300 so rollback triggers
+   faster on clear regressions (owner: Platform team, done)
+3. Add DB_POOL_EXHAUSTED to the automated SEV2 alert rules, since it was
+   previously only visible via manual log inspection (owner: on-call
+   tooling, in progress)

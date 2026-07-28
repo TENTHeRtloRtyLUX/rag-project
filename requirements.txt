@@ -1,31 +1,23 @@
-# Core LangChain
-langchain
-langchain-community
-langchain-google-genai
-langchain-text-splitters
-langchainhub
- 
-# Vector store
-chromadb
- 
-# Tokenization (used directly in Part 2 for token counting)
-tiktoken
- 
-# Pydantic (v2 native, replaces the pydantic_v1 shim used in the original notebooks)
-pydantic
- 
-# Part 11 - YouTube metadata loading
-youtube-transcript-api
-pytube
- 
-# Part 14 - ColBERT via RAGatouille
-ragatouille
- 
-# Part 15 - Cohere Rerank
-cohere
-langchain-cohere
- 
-# General utilities used across notebooks
-beautifulsoup4
+beautifulsoup4              # HTML parsing (loaders.py)
+pypdf                       # PDF text extraction (loaders.py)
+langchain-text-splitters    # RecursiveCharacterTextSplitter (chunking.py)
+sentence-transformers       # local embeddings: semantic chunking, dedup, AND cross-encoder reranker (Phase 2)
 numpy
-requests
+
+chromadb                    # dense vector store
+rank_bm25                   # sparse keyword search
+
+
+langchain-core               # Runnables, prompt templates, output parsers
+langchain-google-genai       # ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+
+
+pandas                       # eval result tables / chunking-strategy comparison reports
+tqdm                         # progress bars over eval Q&A sets
+
+fastapi
+uvicorn[standard]
+streamlit
+
+python-dotenv                 # load GOOGLE_API_KEY etc. from .env
+pydantic                      # request/response schemas for FastAPI
