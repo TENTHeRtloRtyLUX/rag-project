@@ -1,4 +1,4 @@
-# Nimbus Internal Docs RAG
+# RAG Project
 
 A hybrid-search Retrieval-Augmented Generation system: ingests internal
 documentation (markdown, text, HTML, PDF), indexes it with both dense
